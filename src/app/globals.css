@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: #120b1c;
+  --color-surface: #1a1128;
+  --color-surface-deep: #150e21;
+  --color-tile-top: #231836;
+  --color-tile-bottom: #181026;
+  --color-rule: #3a2b4b;
+  --color-brass: #d8ae52;
+  --color-brass-hi: #ecc978;
+  --color-brass-dim: #7f6430;
+  --color-ivory: #f5efe4;
+  --color-muted: #a69bb7;
+  --color-teal: #3ec6b6;
+  --color-pink: #df5c92;
+
+  --font-slab: var(--font-roboto-slab), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ivory);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Tactile mechanical split-flap tile (solid tones, minimal gradient only on hinge bevel) */
+.flap-tile {
+  background-color: var(--color-tile-bottom);
+  border: 1.5px solid var(--color-brass);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-brass-hi) 40%, transparent),
+    inset 0 -2px 0 #0d0814,
+    0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+.flap-tile-upper {
+  background-color: var(--color-tile-top);
+  border-bottom: 1px solid #0d0814;
+}
+
+/* Subtle horizontal drafting baseplate under the letters */
+.brass-plate {
+  background-color: #261d14;
+  background-image: linear-gradient(
+    to bottom,
+    #8f7035 0%,
+    #523d1b 16%,
+    #2d2115 55%,
+    #1c140e 100%
+  );
+  border: 1px solid var(--color-brass-dim);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-brass-hi) 45%, transparent);
+}
+
+/* Solid tactile Play button */
+.brass-button {
+  background-color: var(--color-brass);
+  color: #140d1b;
+  border: 1px solid var(--color-brass-hi);
+  box-shadow: inset 0 -2px 0 #8a6721;
+}
+
+.brass-button:hover {
+  background-color: var(--color-brass-hi);
+}
+
+/* Vertical code string beside each dropping letter rail */
+.vertical-code {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+}
+
+/* Crisp custom range input for audio scrubbing */
+.audio-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.audio-scrubber::-webkit-slider-runnable-track {
+  height: 3px;
+  background: var(--color-rule);
+}
+
+.audio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  background: var(--color-brass);
+  border: 2px solid var(--color-canvas);
+  margin-top: -4.5px;
+}
+
+.audio-scrubber::-moz-range-track {
+  height: 3px;
+  background: var(--color-rule);
+}
+
+.audio-scrubber::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border-radius: 9999px;
+  background: var(--color-brass);
+  border: 2px solid var(--color-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

@@ -1,0 +1,42 @@
+---
+order: 3
+title: "Self-Correcting SQL Analyst Agent"
+subtitle: "Plain-English CSV analyst with SQL error feedback loops"
+context: "LLM Agents & Data Systems"
+timeframe: "TODO: Add build date"
+status: "Deployed on Hugging Face Spaces (not publicly listed under Kruder during prior check)"
+layout: "workbench"
+accent: "gold"
+stack:
+  - "Python"
+  - "LangGraph"
+  - "LangChain"
+  - "Gemini API"
+  - "SQLite"
+  - "Pandas"
+  - "Gradio"
+metrics:
+  - label: "Max correction attempts"
+    value: "3"
+repoUrl: null
+demoUrl: null
+demoLabel: "Hugging Face Space"
+coverImage: null
+coverAlt: null
+summary: "A plain-English CSV analyst that generates SQLite queries and feeds SQL errors back into a bounded LangGraph correction loop."
+gaps:
+  - "TODO confirm if Space is private/paused or under another slug + direct URL"
+  - "TODO GitHub repo URL"
+  - "TODO screenshot"
+  - "TODO build date"
+---
+
+## Workflow
+
+The agent answers plain-English questions about an uploaded CSV by generating and running SQLite queries. It inspects the schema, generates a query, executes it, and summarizes the result.
+
+When SQL execution fails, LangGraph feeds the error back to the model for correction. The workflow permits up to three attempts.
+
+## Interface
+
+The Gradio UI displays the executed SQL, result table, and execution trace.

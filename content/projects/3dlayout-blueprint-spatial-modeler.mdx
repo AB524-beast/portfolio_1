@@ -1,0 +1,43 @@
+---
+order: 2
+title: "3DLayout — Blueprint Spatial Modeler"
+subtitle: "Full-stack 2D floor-plan to interactive 3D model converter"
+context: "Summer Internship · IDEAS-TIH, ISI Kolkata"
+timeframe: "May 2026 – July 2026"
+status: "Frontend on Vercel · Backend on Render"
+layout: "workbench"
+accent: "teal"
+stack:
+  - "Next.js"
+  - "React"
+  - "Three.js"
+  - "FastAPI"
+  - "OpenCV"
+  - "ONNX Runtime"
+  - "Supabase"
+metrics:
+  - label: "Room classes detected"
+    value: "10"
+  - label: "Internship duration"
+    value: "May–Jul 2026"
+repoUrl: null
+demoUrl: null
+demoLabel: "Vercel live demo"
+coverImage: null
+coverAlt: null
+summary: "A 2D floor-plan converter with a multi-pass CV pipeline, interactive Three.js viewer, and manual SVG correction editor."
+gaps:
+  - "TODO GitHub repo URL"
+  - "TODO Vercel live URL"
+  - "TODO screenshot/clip of 2D SVG editor and 3D view"
+---
+
+## Context
+
+I worked on this project during my summer internship at IDEAS-TIH, Indian Statistical Institute Kolkata, from May 2026 to July 2026.
+
+## Architecture
+
+I built a multi-pass OpenCV pipeline using Canny edge detection, Hough lines, Otsu thresholding, and watershed segmentation, with an ONNX Runtime ML fallback across 10 room classes.
+
+The interface includes an interactive Three.js 3D viewer and an SVG polygon editor with undo/redo for manual corrections. Supabase provides authentication and persistence, with a Next.js frontend on Vercel and a FastAPI backend on Render.

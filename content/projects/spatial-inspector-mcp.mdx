@@ -1,0 +1,50 @@
+---
+order: 1
+title: "Spatial Inspector MCP"
+subtitle: "Floor-plan doorway clearance auditor with a FastMCP tool server"
+context: "Computer Vision & Agentic Systems"
+timeframe: "TODO: Add build date"
+status: "Running on Hugging Face (Kruder/spatial-inspector-mcp)"
+layout: "feature"
+accent: "gold"
+stack:
+  - "Python"
+  - "FastMCP"
+  - "LangGraph"
+  - "OpenCV"
+  - "RapidOCR"
+  - "Gradio"
+  - "JavaScript"
+metrics:
+  - label: "Verdict accuracy"
+    value: "88.6%"
+  - label: "Linear CV baseline"
+    value: "62.9%"
+  - label: "False passes"
+    value: "0 / 35"
+  - label: "Reusable FastMCP tools"
+    value: "6"
+repoUrl: null
+demoUrl: null
+demoLabel: "Hugging Face Space (Kruder/spatial-inspector-mcp)"
+coverImage: null
+coverAlt: null
+summary: "A floor-plan inspector that detects scale bars and doorway gaps, reads dimensions with RapidOCR, and checks each door against a minimum width rule."
+gaps:
+  - "TODO exact GitHub repo URL"
+  - "TODO direct Space URL"
+  - "TODO screenshot + alt text"
+  - "TODO build date"
+---
+
+## Problem
+
+Doorway clearance in floor plans requires several separate checks: locate the scale, read dimensions, identify each doorway, and apply a minimum width rule consistently.
+
+## What I Built
+
+I built a FastMCP server with six reusable tools orchestrated by LangGraph with bounded retries and human-in-the-loop escalation. The Hugging Face showcase includes a live in-browser JavaScript inspector. It detects scale bars and doorway gaps and reads dimensions with RapidOCR.
+
+## Evaluation
+
+I tested the system on 35 synthetic floor plans. It reached 88.6% verdict accuracy versus a 62.9% linear CV baseline, with zero false passes.
