@@ -150,7 +150,7 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
               className="flex flex-nowrap items-end gap-1.5 sm:gap-2.5"
             >
               {group.chars.map(({ char, idx, railCall }) => {
-                const dropDelay = prefersReducedMotion ? 0 : idx * 0.11;
+                const dropDelay = prefersReducedMotion ? 0 : idx * 0.18;
                 return (
                   <div
                     key={`${char}-${idx}`}
@@ -165,7 +165,7 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
                       }
                       animate={{ opacity: 0.9, scaleY: 1 }}
                       transition={{
-                        duration: prefersReducedMotion ? 0 : 0.35,
+                        duration: prefersReducedMotion ? 0 : 0.5,
                         delay: dropDelay,
                         ease: "easeOut",
                       }}
@@ -190,9 +190,9 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
                           ? { duration: 0 }
                           : {
                               type: "spring",
-                              stiffness: 420,
-                              damping: 26,
-                              mass: 0.9,
+                              stiffness: 280,
+                              damping: 24,
+                              mass: 1.1,
                               delay: dropDelay,
                             }
                       }
