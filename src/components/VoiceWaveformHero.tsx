@@ -3,16 +3,8 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
+import { HoloMosaic } from "@/components/HoloMosaic";
 import { SITE } from "@/lib/site";
-
-const RAIL_FUNCTIONS = [
-  "git.commit",
-  "audio.init",
-  "parse.char",
-  "voice.sync",
-  "build.line",
-  "mic.check",
-] as const;
 
 const WAVE_BAR_COUNT = 72;
 
@@ -28,6 +20,27 @@ const HERO_BARS = Array.from({ length: WAVE_BAR_COUNT }, (_, i) => {
 const MINI_ROW_BARS = Array.from({ length: 28 }, (_, i) =>
   Number((22 + Math.abs(Math.sin(i * 0.65 + 0.4)) * 74).toFixed(2)),
 );
+
+const STAGE_IMAGES = [
+  {
+    id: "portfolio2",
+    src: "/images/portfolio2.jpeg",
+    alt: "A speaker onstage holding a microphone, seen from behind.",
+    startDelay: 0,
+  },
+  {
+    id: "portfolio",
+    src: "/images/portfolio.jpeg",
+    alt: "A speaker holding a microphone and addressing an audience.",
+    startDelay: 1800,
+  },
+  {
+    id: "portfolio1",
+    src: "/images/portfolio1.jpeg",
+    alt: "A speaker holding a microphone in a lit auditorium.",
+    startDelay: 900,
+  },
+] as const;
 
 function formatSeconds(sec: number): string {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -47,6 +60,8 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
   const [duration, setDuration] = useState(0);
   const [showCaptions, setShowCaptions] = useState(false);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
+  const [completedPanels, setCompletedPanels] = useState<string[]>([]);
+  const introComplete = completedPanels.length === STAGE_IMAGES.length;
 
   const words = SITE.displayName.trim().toUpperCase().split(/\s+/).filter(Boolean);
   let runningIndex = 0;
@@ -55,12 +70,7 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
     chars: Array.from(word).map((char) => {
       const idx = runningIndex;
       runningIndex += 1;
-      const fnName = RAIL_FUNCTIONS[idx % RAIL_FUNCTIONS.length];
-      return {
-        char,
-        idx,
-        railCall: `${fnName}("${char}")`,
-      };
+      return { char, idx };
     }),
   }));
 
@@ -119,104 +129,115 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
           className="pointer-events-none absolute -bottom-px -right-px h-4 w-4 border-b-2 border-r-2 border-brass"
         />
 
-        {/* Top control row */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] tracking-[0.18em] text-muted sm:mb-10">
-          <span>
-            <span className="text-brass">●</span> DROP SEQUENCE //{" "}
-            {totalLetters} CHAR{totalLetters === 1 ? "" : "S"}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setReplayKey((k) => k + 1)}
-            className="border border-rule bg-surface px-2.5 py-1 text-[10px] tracking-[0.14em] text-ivory transition-colors hover:border-brass hover:text-brass"
-          >
-            [ REPLAY DROP ]
-          </button>
-        </div>
-
         {/* Accessible name heading for screen readers & SEO */}
         <h1 className="sr-only">{SITE.displayName}</h1>
 
-        {/* Mechanical Split-Flap Dropping Letters Stage */}
-        <div
-          key={replayKey}
-          aria-hidden="true"
-          className="flex flex-wrap items-end justify-center gap-x-8 gap-y-10 pt-2 sm:pt-12"
-        >
-          {indexedWords.map((group, wordIdx) => (
+        <div className="-mx-4 -mt-8 mb-6 h-[260px] overflow-hidden border-y border-rule bg-[#120f17] sm:-mx-8 sm:-mt-10 sm:h-[600px]">
+          <div className="relative h-full">
             <div
-              key={`${group.word}-${wordIdx}`}
-              className="flex flex-nowrap items-end gap-1.5 sm:gap-2.5"
+              role="group"
+              aria-label="Stage photos, shown left, right, then center"
+              className="grid h-full grid-cols-3"
             >
-              {group.chars.map(({ char, idx, railCall }) => {
-                const dropDelay = prefersReducedMotion ? 0 : idx * 0.18;
-                return (
-                  <div
-                    key={`${char}-${idx}`}
-                    className="relative flex flex-col items-center"
-                  >
-                    {/* Teal vertical code rail visible above each letter tile */}
-                    <motion.div
-                      initial={
-                        prefersReducedMotion
-                          ? { opacity: 0.9, scaleY: 1 }
-                          : { opacity: 0, scaleY: 0.25 }
-                      }
-                      animate={{ opacity: 0.9, scaleY: 1 }}
-                      transition={{
-                        duration: prefersReducedMotion ? 0 : 0.5,
-                        delay: dropDelay,
-                        ease: "easeOut",
-                      }}
-                      className="mb-2 hidden origin-top flex-col items-center sm:flex"
-                    >
-                      <span className="vertical-code font-mono text-[10px] tracking-[0.06em] text-teal">
-                        {railCall}
-                      </span>
-                      <span className="mt-1 h-5 w-px bg-teal/60" />
-                    </motion.div>
-
-                    {/* Split-flap letter tile */}
-                    <motion.div
-                      initial={
-                        prefersReducedMotion
-                          ? { y: 0, opacity: 1 }
-                          : { y: -88, opacity: 0 }
-                      }
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : {
-                              type: "spring",
-                              stiffness: 280,
-                              damping: 24,
-                              mass: 1.1,
-                              delay: dropDelay,
-                            }
-                      }
-                      className="flap-tile relative flex h-14 w-10 flex-col overflow-hidden rounded-[4px] sm:h-20 sm:w-14 md:h-24 md:w-16 lg:h-[104px] lg:w-[74px]"
-                    >
-                      <div className="flap-tile-upper flex-1" />
-                      <div className="flex-1" />
-
-                      {/* Corner mechanical rivets */}
-                      <span className="absolute top-1 left-1 h-1 w-1 rounded-full bg-brass-dim" />
-                      <span className="absolute top-1 right-1 h-1 w-1 rounded-full bg-brass-dim" />
-                      <span className="absolute bottom-1 left-1 h-1 w-1 rounded-full bg-brass-dim" />
-                      <span className="absolute bottom-1 right-1 h-1 w-1 rounded-full bg-brass-dim" />
-
-                      {/* Engraved ivory letter */}
-                      <span className="absolute inset-0 flex items-center justify-center font-slab text-3xl font-bold leading-none text-ivory sm:text-5xl md:text-[56px] lg:text-[64px]">
-                        {char}
-                      </span>
-                    </motion.div>
-                  </div>
-                );
-              })}
+              {STAGE_IMAGES.map((image, index) => (
+                <div
+                  key={image.id}
+                  className={`relative min-w-0 border-r border-rule last:border-r-0 ${
+                    index === 1 ? "order-2" : index === 2 ? "order-3" : ""
+                  }`}
+                >
+                  <HoloMosaic
+                    imageSrc={image.src}
+                    imageAlt={image.alt}
+                    introKey={replayKey}
+                    startDelay={image.startDelay}
+                    onIntroComplete={() =>
+                      setCompletedPanels((current) =>
+                        current.includes(image.id)
+                          ? current
+                          : [...current, image.id],
+                      )
+                    }
+                  />
+                </div>
+              ))}
             </div>
-          ))}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-canvas/45"
+            />
+
+            <div className="absolute inset-x-3 bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] tracking-[0.14em] text-ivory sm:inset-x-5 sm:bottom-4 sm:text-[11px]">
+              <span className="border border-rule/80 bg-canvas/85 px-2.5 py-1.5">
+                <span className="text-brass">●</span> DROP SEQUENCE //{" "}
+                {totalLetters} CHAR{totalLetters === 1 ? "" : "S"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setCompletedPanels([]);
+                  setReplayKey((key) => key + 1);
+                }}
+                className="border border-rule bg-canvas/85 px-2.5 py-1.5 transition-colors hover:border-brass hover:text-brass"
+              >
+                [ REPLAY DROP ]
+              </button>
+            </div>
+
+            {introComplete ? (
+              <div key={replayKey} aria-hidden="true" className="absolute inset-0 z-10">
+                {indexedWords.map((group, wordIdx) => (
+                  <div
+                    key={`${group.word}-${wordIdx}`}
+                    className={`absolute inset-x-0 ${
+                      wordIdx === 0 ? "top-[12%]" : "top-[54%]"
+                    } grid grid-cols-7 items-end px-1 sm:px-2`}
+                  >
+                    {group.chars.map(({ char, idx }) => {
+                      const dropDelay = prefersReducedMotion ? 0 : idx * 0.24;
+                      return (
+                        <div
+                          key={`${char}-${idx}`}
+                          className="flex min-w-0 justify-center"
+                        >
+                          <motion.div
+                            initial={
+                              prefersReducedMotion
+                                ? { y: 0, opacity: 1 }
+                                : { y: -88, opacity: 0 }
+                            }
+                            animate={{ y: 0, opacity: 1 }}
+                            transition={
+                              prefersReducedMotion
+                                ? { duration: 0 }
+                                : {
+                                    type: "spring",
+                                    stiffness: 230,
+                                    damping: 26,
+                                    mass: 1.2,
+                                    delay: dropDelay,
+                                  }
+                            }
+                            className="flap-tile relative flex h-12 w-[88%] max-w-11 flex-col overflow-hidden rounded-[4px] sm:h-20 sm:max-w-[72px] md:h-24 md:max-w-24 lg:h-[104px] lg:max-w-[120px]"
+                          >
+                            <div className="flap-tile-upper flex-1" />
+                            <div className="flex-1" />
+                            <span className="absolute top-1 left-1 h-1 w-1 rounded-full bg-brass-dim" />
+                            <span className="absolute top-1 right-1 h-1 w-1 rounded-full bg-brass-dim" />
+                            <span className="absolute bottom-1 left-1 h-1 w-1 rounded-full bg-brass-dim" />
+                            <span className="absolute right-1 bottom-1 h-1 w-1 rounded-full bg-brass-dim" />
+                            <span className="absolute inset-0 flex items-center justify-center font-slab text-2xl font-bold leading-none text-ivory sm:text-3xl md:text-4xl">
+                              {char}
+                            </span>
+                          </motion.div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </div>
 
         {/* Brass Baseplate / Impact Rail */}

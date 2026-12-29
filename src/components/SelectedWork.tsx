@@ -71,7 +71,7 @@ function CardContent({ project, index }: { project: Project; index: number }) {
   return (
     <>
       <span className="font-mono text-[9px] tracking-[0.14em] text-muted">
-        {String(index + 1).padStart(2, "0")} // {frontmatter.context}
+        {String(index + 1).padStart(2, "0")} {"//"} {frontmatter.context}
       </span>
       <h3 className="mt-3 font-slab text-lg font-bold leading-snug text-ivory">
         {frontmatter.title}
