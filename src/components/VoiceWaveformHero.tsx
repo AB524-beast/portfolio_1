@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HoloMosaic } from "@/components/HoloMosaic";
+import { SelectedWork } from "@/components/SelectedWork";
+import type { Project } from "@/lib/mdx";
 import { SITE } from "@/lib/site";
 
 const WAVE_BAR_COUNT = 72;
@@ -50,9 +52,12 @@ function formatSeconds(sec: number): string {
   return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
-export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
+export function VoiceWaveformHero({ projects }: { projects: readonly Project[] }) {
   const prefersReducedMotion = useReducedMotion();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const voiceRevealRef = useRef<HTMLDivElement | null>(null);
+  const userInteractedRef = useRef(false);
+  const hasAutoScrolledRef = useRef(false);
 
   const [replayKey, setReplayKey] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -61,7 +66,10 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
   const [showCaptions, setShowCaptions] = useState(false);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [completedPanels, setCompletedPanels] = useState<string[]>([]);
+  const [nameAnimationFinished, setNameAnimationFinished] = useState(false);
+  const [waveEntered, setWaveEntered] = useState(false);
   const introComplete = completedPanels.length === STAGE_IMAGES.length;
+  const taglineWords = SITE.tagline.split(",").map((word) => word.trim());
 
   const words = SITE.displayName.trim().toUpperCase().split(/\s+/).filter(Boolean);
   let runningIndex = 0;
@@ -76,6 +84,66 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
 
   const totalLetters = runningIndex;
   const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
+
+  useEffect(() => {
+    const markUserIntent = () => {
+      userInteractedRef.current = true;
+    };
+
+    window.addEventListener("wheel", markUserIntent, { passive: true });
+    window.addEventListener("touchstart", markUserIntent, { passive: true });
+    window.addEventListener("pointerdown", markUserIntent);
+    window.addEventListener("keydown", markUserIntent);
+
+    return () => {
+      window.removeEventListener("wheel", markUserIntent);
+      window.removeEventListener("touchstart", markUserIntent);
+      window.removeEventListener("pointerdown", markUserIntent);
+      window.removeEventListener("keydown", markUserIntent);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!nameAnimationFinished) return;
+    const target = voiceRevealRef.current;
+    if (!target) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setWaveEntered(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [nameAnimationFinished]);
+
+  useEffect(() => {
+    const target = voiceRevealRef.current;
+    if (
+      !nameAnimationFinished ||
+      !target ||
+      hasAutoScrolledRef.current ||
+      userInteractedRef.current
+    ) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      if (userInteractedRef.current || hasAutoScrolledRef.current) return;
+      hasAutoScrolledRef.current = true;
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "center",
+      });
+    }, 350);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [nameAnimationFinished, prefersReducedMotion]);
 
   async function handleToggleAudio() {
     const audio = audioRef.current;
@@ -176,6 +244,7 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
                 type="button"
                 onClick={() => {
                   setCompletedPanels([]);
+                  setNameAnimationFinished(false);
                   setReplayKey((key) => key + 1);
                 }}
                 className="border border-rule bg-canvas/85 px-2.5 py-1.5 transition-colors hover:border-brass hover:text-brass"
@@ -218,6 +287,11 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
                                     delay: dropDelay,
                                   }
                             }
+                            onAnimationComplete={() => {
+                              if (idx === totalLetters - 1) {
+                                setNameAnimationFinished(true);
+                              }
+                            }}
                             className="flap-tile relative flex h-12 w-[88%] max-w-11 flex-col overflow-hidden rounded-[4px] sm:h-20 sm:max-w-[72px] md:h-24 md:max-w-24 lg:h-[104px] lg:max-w-[120px]"
                           >
                             <div className="flap-tile-upper flex-1" />
@@ -253,51 +327,93 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
 
         {/* Signature Hero Waveform */}
         <div
-          aria-hidden="true"
-          className="relative mx-auto mt-2 flex h-16 max-w-5xl items-center justify-between gap-[2px] px-1 sm:h-20 sm:gap-[3px]"
+          id="voice-intro"
+          ref={voiceRevealRef}
+          className="scroll-mt-20"
         >
-          <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-brass-dim/40" />
-          {HERO_BARS.map((bar) => {
-            const barRatio = bar.id / Math.max(WAVE_BAR_COUNT - 1, 1);
-            const passed = isPlaying && barRatio <= progress;
-            const barColor = passed
-              ? "bg-teal"
-              : bar.isPink
-                ? "bg-pink"
-                : "bg-brass";
+          <div
+            aria-hidden="true"
+            className="relative mx-auto mt-2 flex h-16 max-w-5xl items-center justify-between gap-[2px] px-1 sm:h-20 sm:gap-[3px]"
+          >
+            <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-brass-dim/40" />
+            {HERO_BARS.map((bar) => {
+              const barRatio = bar.id / Math.max(WAVE_BAR_COUNT - 1, 1);
+              const passed = isPlaying && barRatio <= progress;
+              const barColor = passed
+                ? "bg-teal"
+                : bar.isPink
+                  ? "bg-pink"
+                  : "bg-brass";
 
-            return (
+              return (
+                <motion.span
+                  key={bar.id}
+                  style={{ height: `${bar.heightPct}%` }}
+                  animate={
+                    isPlaying && waveEntered && !prefersReducedMotion
+                      ? { scaleY: [1, 0.55, 1.08, 0.72, 1] }
+                      : {
+                          scaleY: waveEntered ? 1 : 0.03,
+                          opacity: waveEntered ? 0.85 : 0.2,
+                        }
+                  }
+                  transition={
+                    isPlaying && waveEntered && !prefersReducedMotion
+                      ? {
+                          duration: 0.75 + (bar.id % 5) * 0.12,
+                          repeat: Number.POSITIVE_INFINITY,
+                          ease: "easeInOut",
+                        }
+                      : waveEntered && !prefersReducedMotion
+                        ? {
+                            type: "spring",
+                            stiffness: 180,
+                            damping: 22,
+                            delay: bar.id * 0.018,
+                          }
+                        : { duration: 0 }
+                  }
+                  className={`w-full max-w-[4px] origin-center rounded-full ${barColor} ${
+                    passed ? "opacity-100" : "opacity-85"
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <p className="mx-auto mt-5 flex flex-wrap justify-center gap-x-2 font-slab text-xl font-semibold text-ivory sm:text-2xl">
+            {taglineWords.map((word, index) => (
               <motion.span
-                key={bar.id}
-                style={{ height: `${bar.heightPct}%` }}
+                key={`${word}-${index}`}
+                initial={
+                  prefersReducedMotion
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: -28 }
+                }
                 animate={
-                  isPlaying && !prefersReducedMotion
-                    ? {
-                        scaleY: [1, 0.55, 1.08, 0.72, 1],
-                      }
-                    : { scaleY: 1 }
+                  waveEntered
+                    ? { opacity: 1, y: 0 }
+                    : prefersReducedMotion
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: -28 }
                 }
                 transition={
-                  isPlaying && !prefersReducedMotion
-                    ? {
-                        duration: 0.75 + (bar.id % 5) * 0.12,
-                        repeat: Number.POSITIVE_INFINITY,
-                        ease: "easeInOut",
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : {
+                        type: "spring",
+                        stiffness: 150,
+                        damping: 18,
+                        delay: 1.4 + index * 0.38,
                       }
-                    : { duration: 0.25 }
                 }
-                className={`w-full max-w-[4px] origin-center rounded-full ${barColor} ${
-                  passed ? "opacity-100" : "opacity-85"
-                }`}
-              />
-            );
-          })}
+                className="inline-block"
+              >
+                {`${word}${index < taglineWords.length - 1 ? "," : ""}`}
+              </motion.span>
+            ))}
+          </p>
         </div>
-
-        {/* Concise first-person tagline */}
-        <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-muted sm:text-[15px]">
-          {SITE.tagline}
-        </p>
       </section>
 
       {/* Three-Column Workbench Strip (varied roles, solid surfaces) */}
@@ -305,14 +421,13 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
         aria-label="Codebase, voice console, and soundstage overview"
         className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12"
       >
-        {/* 01 // THE CODEBASE */}
         <article
           id="codebase"
-          className="flex flex-col justify-between border border-rule border-t-2 border-t-teal bg-surface p-5 lg:col-span-4"
+          className="flex flex-col justify-between border border-rule border-t-2 border-t-teal bg-surface p-5 lg:col-span-12"
         >
           <div>
             <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.14em]">
-              <h2 className="font-semibold text-brass">01 // THE CODEBASE</h2>
+              <h2 className="font-semibold text-brass">THE CODEBASE</h2>
               <span className="text-teal">APP ROUTER</span>
             </div>
 
@@ -329,8 +444,8 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
                 </span>
                 ,{"\n"}
                 {"  "}projects:{" "}
-                <Link href="/projects" className="text-brass hover:text-brass-hi">
-                  &quot;{projectCount} indexed →&quot;
+                <Link href="#project-demos" className="text-brass hover:text-brass-hi">
+                  &quot;open demos below →&quot;
                 </Link>
                 ,
                 {"\n"}
@@ -350,13 +465,15 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
             </ul>
           </div>
 
+          <SelectedWork projects={projects} />
+
           <p className="mt-5 border-t border-rule pt-3 font-mono text-[10px] tracking-[0.14em] text-muted">
             <span className="text-teal">●</span> STRICT TS · STATIC CSP ENABLED
           </p>
         </article>
 
         {/* CENTER // HEAR MY VOICE CONSOLE */}
-        <article className="flex flex-col justify-between border border-rule border-t-2 border-t-brass bg-surface p-5 lg:col-span-4">
+        <article className="flex flex-col justify-between border border-rule border-t-2 border-t-brass bg-surface p-5 lg:col-span-6">
           <audio
             ref={audioRef}
             src={SITE.voiceReel.src}
@@ -472,7 +589,7 @@ export function VoiceWaveformHero({ projectCount }: { projectCount: number }) {
         </article>
 
         {/* 02 // THE SOUNDSTAGE */}
-        <article className="flex flex-col justify-between border border-rule border-t-2 border-t-pink bg-surface p-5 lg:col-span-4">
+        <article className="flex flex-col justify-between border border-rule border-t-2 border-t-pink bg-surface p-5 lg:col-span-6">
           <div>
             <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.14em]">
               <h2 className="font-semibold text-brass">02 // THE SOUNDSTAGE</h2>

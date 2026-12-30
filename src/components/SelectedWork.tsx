@@ -15,27 +15,27 @@ const accentBorders: Record<ProjectAccent, string> = {
 
 export function SelectedWork({ projects }: { projects: readonly Project[] }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
+    <section id="project-demos" className="mt-5 border-t border-rule pt-4">
       <header className="mb-5 flex items-end justify-between border-b border-rule pb-3">
         <div>
           <p className="font-mono text-[10px] tracking-[0.16em] text-teal">
-            03 // SELECTED WORK
+            PROJECT DEMOS
           </p>
           <h2 className="mt-1 font-slab text-2xl font-bold text-ivory sm:text-3xl">
-            Built systems
+            Choose a demo
           </h2>
         </div>
         <Link
           href="/projects"
           className="font-mono text-[10px] tracking-[0.14em] text-brass hover:text-brass-hi"
         >
-          FULL INDEX →
+          FULL PROJECT INDEX →
         </Link>
       </header>
 
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {projects.map((project, index) => {
-          const cardClassName = `relative flex h-full min-h-52 flex-col border border-rule border-t-2 ${accentBorders[project.frontmatter.accent]} bg-surface p-4 text-left transition duration-200 ease-out hover:z-10 hover:scale-[1.04] hover:border-brass focus-visible:z-10 focus-visible:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none`;
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {projects.map((project) => {
+          const cardClassName = `relative flex h-full min-h-44 flex-col border border-rule border-t-2 ${accentBorders[project.frontmatter.accent]} bg-surface p-4 text-left transition duration-200 ease-out hover:z-10 hover:scale-[1.04] hover:border-brass focus-visible:z-10 focus-visible:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none`;
 
           return (
             <li key={project.slug} className="min-w-0">
@@ -47,14 +47,14 @@ export function SelectedWork({ projects }: { projects: readonly Project[] }) {
                   aria-label={`Open ${project.frontmatter.title} demo in a new tab`}
                   className={cardClassName}
                 >
-                  <CardContent project={project} index={index} />
+                  <CardContent project={project} />
                 </a>
               ) : (
                 <div
                   aria-label={`${project.frontmatter.title}: demo URL not provided`}
                   className={`${cardClassName} cursor-not-allowed`}
                 >
-                  <CardContent project={project} index={index} />
+                  <CardContent project={project} />
                 </div>
               )}
             </li>
@@ -65,13 +65,13 @@ export function SelectedWork({ projects }: { projects: readonly Project[] }) {
   );
 }
 
-function CardContent({ project, index }: { project: Project; index: number }) {
+function CardContent({ project }: { project: Project }) {
   const { frontmatter } = project;
 
   return (
     <>
       <span className="font-mono text-[9px] tracking-[0.14em] text-muted">
-        {String(index + 1).padStart(2, "0")} {"//"} {frontmatter.context}
+        {frontmatter.context}
       </span>
       <h3 className="mt-3 font-slab text-lg font-bold leading-snug text-ivory">
         {frontmatter.title}
