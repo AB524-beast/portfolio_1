@@ -1,0 +1,31 @@
+---
+order: 5
+title: "SnapToSheet"
+subtitle: "Multimodal receipt and invoice auditing with CSV and Excel export"
+context: "Document Processing · AI Agents"
+timeframe: "Date not listed"
+status: "Running on Hugging Face Spaces"
+layout: "workbench"
+accent: "teal"
+stack:
+  - "YOLOv8n"
+  - "OpenCV"
+  - "Gemini Vision"
+  - "LangGraph"
+  - "Gradio"
+metrics: []
+repoUrl: null
+demoUrl: "https://huggingface.co/spaces/Kruder/snap-to-sheet"
+demoLabel: "Hugging Face Space"
+coverImage: null
+coverAlt: null
+summary: "A multimodal receipt and invoice auditor that combines a custom-trained YOLOv8n layout detector, OpenCV enhancement, Gemini Vision, and a self-correcting math audit loop before exporting verified records to CSV or Excel."
+---
+
+## Overview
+
+SnapToSheet audits receipts and invoices, then exports verified records to CSV or Excel.
+
+## Processing workflow
+
+A custom-trained YOLOv8n model detects document layout, while OpenCV enhances the input for analysis. Gemini Vision extracts the receipt or invoice details, and a LangGraph workflow applies a self-correcting math audit before export.

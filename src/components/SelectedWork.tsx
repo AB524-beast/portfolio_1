@@ -50,12 +50,13 @@ export function SelectedWork({ projects }: { projects: readonly Project[] }) {
                   <CardContent project={project} />
                 </a>
               ) : (
-                <div
-                  aria-label={`${project.frontmatter.title}: demo URL not provided`}
-                  className={`${cardClassName} cursor-not-allowed`}
+                <Link
+                  href={`/projects/${project.slug}`}
+                  aria-label={`Read about ${project.frontmatter.title}`}
+                  className={cardClassName}
                 >
                   <CardContent project={project} />
-                </div>
+                </Link>
               )}
             </li>
           );
@@ -84,7 +85,7 @@ function CardContent({ project }: { project: Project }) {
       >
         {frontmatter.demoUrl
           ? `${frontmatter.demoLabel ?? "OPEN DEMO"} →`
-          : "DEMO URL // TODO"}
+          : "READ PROJECT →"}
       </span>
     </>
   );

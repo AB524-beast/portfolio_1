@@ -63,7 +63,6 @@ export function VoiceWaveformHero({ projects }: { projects: readonly Project[] }
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [showCaptions, setShowCaptions] = useState(false);
   const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [completedPanels, setCompletedPanels] = useState<string[]>([]);
   const [nameAnimationFinished, setNameAnimationFinished] = useState(false);
@@ -159,9 +158,7 @@ export function VoiceWaveformHero({ projects }: { projects: readonly Project[] }
       await audio.play();
     } catch {
       setIsPlaying(false);
-      setAudioNotice(
-        "TODO: Add your recording at public/audio/voice-reel.mp3 to enable playback.",
-      );
+      setAudioNotice("The voice reel is currently unavailable.");
     }
   }
 
@@ -488,18 +485,9 @@ export function VoiceWaveformHero({ projects }: { projects: readonly Project[] }
             onEnded={() => setIsPlaying(false)}
             onError={() => {
               setIsPlaying(false);
-              setAudioNotice(
-                "TODO: Drop your audio file at public/audio/voice-reel.mp3.",
-              );
+              setAudioNotice("The voice reel is currently unavailable.");
             }}
           >
-            <track
-              kind="captions"
-              src={SITE.voiceReel.captionsSrc}
-              srcLang="en"
-              label="English captions"
-              default
-            />
           </audio>
 
           <div>
@@ -564,27 +552,11 @@ export function VoiceWaveformHero({ projects }: { projects: readonly Project[] }
               </p>
             ) : null}
 
-            <div className="mt-4">
-              <button
-                type="button"
-                onClick={() => setShowCaptions((prev) => !prev)}
-                aria-expanded={showCaptions}
-                className="font-mono text-[10px] tracking-[0.14em] text-teal underline decoration-teal/40 underline-offset-4 hover:decoration-teal"
-              >
-                {showCaptions ? "HIDE TRANSCRIPT" : "READ TRANSCRIPT / CAPTIONS"}
-              </button>
-
-              {showCaptions ? (
-                <p className="mt-2 border border-rule bg-canvas p-3 text-xs leading-relaxed text-ivory/85">
-                  {SITE.voiceReel.transcript}
-                </p>
-              ) : null}
-            </div>
           </div>
 
           <p className="mt-5 border-t border-rule pt-3 font-mono text-[10px] tracking-[0.14em] text-muted">
             <span className={isPlaying ? "text-pink" : "text-brass-dim"}>●</span>{" "}
-            {isPlaying ? "PLAYING" : "STANDBY"} · CAPTIONS TRACK LINKED
+            {isPlaying ? "PLAYING" : "STANDBY"} · VOICE REEL
           </p>
         </article>
 
@@ -601,45 +573,36 @@ export function VoiceWaveformHero({ projects }: { projects: readonly Project[] }
               </Link>
             </div>
 
-            <ul className="mt-4 divide-y divide-rule border-y border-rule">
-              {SITE.soundstageRows.map((row, rowIdx) => (
-                <li key={row.id}>
-                  <Link
-                    href={row.href}
-                    className="group flex items-center justify-between gap-3 py-3 transition-colors hover:bg-canvas/50"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-mono text-[11px] font-semibold tracking-[0.08em] text-ivory group-hover:text-pink">
-                        {row.title}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-muted">
-                        {row.detail}
-                      </p>
-                    </div>
+            <Link
+              href="/stage-and-voice"
+              className="group mt-4 flex items-center justify-between gap-3 border-y border-rule py-3 transition-colors hover:bg-canvas/50"
+            >
+              <div>
+                <p className="font-mono text-[11px] font-semibold tracking-[0.08em] text-ivory group-hover:text-pink">
+                  STAGE PHOTOGRAPHS
+                </p>
+                <p className="mt-0.5 text-xs text-muted">
+                  Selected photographs from the stage
+                </p>
+              </div>
 
-                    <div
-                      aria-hidden="true"
-                      className="flex h-6 shrink-0 items-center gap-[1.5px]"
-                    >
-                      {MINI_ROW_BARS.map((h, i) => (
-                        <span
-                          key={i}
-                          style={{
-                            height: `${Math.max(18, ((h + rowIdx * 17) % 90))}%`,
-                          }}
-                          className="w-[1.5px] bg-pink/65 group-hover:bg-pink"
-                        />
-                      ))}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+              <div
+                aria-hidden="true"
+                className="flex h-6 shrink-0 items-center gap-[1.5px]"
+              >
+                {MINI_ROW_BARS.map((h, i) => (
+                  <span
+                    key={i}
+                    style={{ height: `${h}%` }}
+                    className="w-[1.5px] bg-pink/65 group-hover:bg-pink"
+                  />
+                ))}
+              </div>
+            </Link>
           </div>
 
           <p className="mt-5 border-t border-rule pt-3 font-mono text-[10px] tracking-[0.14em] text-muted">
-            <span className="text-pink">●</span> ANCHORING &amp; DUBBING ·
-            CAPTIONS ON
+            <span className="text-pink">●</span> STAGE &amp; VOICE
           </p>
         </article>
       </section>

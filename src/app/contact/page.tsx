@@ -3,7 +3,11 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Direct email and profile links.",
+  description:
+    "Contact software developer and voice actor Amartya Bhaskar by email or through his profile links.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default function ContactPage() {

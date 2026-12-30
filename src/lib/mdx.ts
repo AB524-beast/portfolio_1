@@ -27,7 +27,6 @@ export interface ProjectFrontmatter {
   readonly coverImage: string | null;
   readonly coverAlt: string | null;
   readonly summary: string;
-  readonly gaps: readonly string[];
 }
 
 export interface Project {
@@ -134,7 +133,6 @@ function parseFrontmatter(data: unknown, slug: string): ProjectFrontmatter {
     coverImage: optionalNullableString(data, "coverImage", slug),
     coverAlt: optionalNullableString(data, "coverAlt", slug),
     summary: requireString(data, "summary", slug),
-    gaps: requireStringArray(data, "gaps", slug),
   };
 }
 

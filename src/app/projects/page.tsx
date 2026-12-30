@@ -4,7 +4,11 @@ import { getAllProjects } from "@/lib/mdx";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: "Project archive across computer vision, agentic systems, 3D tools, and data analysis.",
+  description:
+    "Explore Amartya Bhaskar's projects in computer vision, AI agents, 3D tools, and data analysis.",
+  alternates: {
+    canonical: "/projects",
+  },
 };
 
 export default function ProjectsPage() {

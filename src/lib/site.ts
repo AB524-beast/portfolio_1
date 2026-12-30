@@ -61,28 +61,18 @@ export interface SocialLink {
   readonly external: boolean;
 }
 
-export interface SoundstageRow {
-  readonly id: string;
-  readonly title: string;
-  readonly detail: string;
-  readonly href: string;
-}
-
 export const SITE = {
-  // TODO: Replace with your name (spaces are supported — each word wraps cleanly on mobile)
   displayName: "AMARTYA BHASKAR",
   systemTag: "[ CODE × VOICE ]",
   buildLabel: "PORTFOLIO",
-  tagline: "Developer, Dubber, Voice Actor",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-
-  // TODO: Drop your real audio clip at public/audio/voice-reel.mp3
-  // and captions file at public/audio/voice-reel.vtt
+  tagline: "Software Developer, Dubber, and Voice Actor",
+  siteUrl:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000"),
   voiceReel: {
     src: "/audio/voice-reel.mp3",
-    captionsSrc: "/audio/voice-reel.vtt",
-    transcript:
-      "TODO: Paste the plain-text transcript of your voice reel here so visitors can read along with captions.",
   },
 
   nav: [
@@ -105,25 +95,4 @@ export const SITE = {
 
   stackChips: ["Python", "OpenCV", "ONNX Runtime", "LangGraph", "FastMCP", "Next.js", "Three.js", "FastAPI"] as const,
 
-  // TODO: Replace with real anchoring & dubbing entries (no invented dates or durations)
-  soundstageRows: [
-    {
-      id: "anchoring",
-      title: "STAGE ANCHORING",
-      detail: "TODO: Event name · Role",
-      href: "/stage-and-voice",
-    },
-    {
-      id: "dubbing",
-      title: "DUBBING & VOICE-OVER",
-      detail: "TODO: Project / language · Clip",
-      href: "/stage-and-voice",
-    },
-    {
-      id: "narration",
-      title: "NARRATION & CHARACTER",
-      detail: "TODO: Clip description",
-      href: "/stage-and-voice",
-    },
-  ] satisfies readonly SoundstageRow[],
 } as const;

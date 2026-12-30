@@ -24,6 +24,20 @@ export async function generateMetadata({
   return {
     title: project.frontmatter.title,
     description: project.frontmatter.summary,
+    alternates: {
+      canonical: `/projects/${project.slug}`,
+    },
+    openGraph: {
+      type: "article",
+      title: project.frontmatter.title,
+      description: project.frontmatter.summary,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: project.frontmatter.title,
+      description: project.frontmatter.summary,
+      images: ["/opengraph-image"],
+    },
   };
 }
 
@@ -106,8 +120,8 @@ export default async function ProjectDetailPage({
         </dl>
       ) : null}
 
-      <div className="relative mt-6 min-h-72 border border-dashed border-brass-dim bg-surface-deep sm:min-h-[420px]">
-        {frontmatter.coverImage && frontmatter.coverAlt ? (
+      {frontmatter.coverImage && frontmatter.coverAlt ? (
+        <div className="relative mt-6 min-h-72 border border-rule bg-surface-deep sm:min-h-[420px]">
           <Image
             src={frontmatter.coverImage}
             alt={frontmatter.coverAlt}
@@ -116,23 +130,8 @@ export default async function ProjectDetailPage({
             sizes="(max-width: 1024px) 100vw, 1024px"
             className="object-cover"
           />
-        ) : (
-          <div
-            role="img"
-            aria-label="Project screenshot TODO"
-            className="absolute inset-0 flex items-center justify-center px-6 text-center"
-          >
-            <div>
-              <p className="font-mono text-[10px] tracking-[0.16em] text-brass">
-                HERO MEDIA // TODO
-              </p>
-              <p className="mt-2 text-xs text-muted">
-                Add a screenshot path and alt text in project frontmatter.
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      ) : null}
 
       <div className="mt-5 flex flex-wrap gap-3">
         {frontmatter.demoUrl ? (
@@ -144,11 +143,7 @@ export default async function ProjectDetailPage({
           >
             {frontmatter.demoLabel ?? "OPEN DEMO"} →
           </a>
-        ) : (
-          <span className="border border-brass-dim bg-surface px-3 py-2 font-mono text-[10px] tracking-[0.12em] text-brass">
-            DEMO URL // TODO
-          </span>
-        )}
+        ) : null}
         {frontmatter.repoUrl ? (
           <a
             href={frontmatter.repoUrl}
@@ -158,11 +153,7 @@ export default async function ProjectDetailPage({
           >
             VIEW SOURCE →
           </a>
-        ) : (
-          <span className="border border-rule bg-surface px-3 py-2 font-mono text-[10px] tracking-[0.12em] text-muted">
-            REPO URL // TODO
-          </span>
-        )}
+        ) : null}
       </div>
 
       {frontmatter.stack.length > 0 ? (
@@ -176,33 +167,11 @@ export default async function ProjectDetailPage({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mt-5 border-l-2 border-pink pl-3 font-mono text-[10px] text-muted">
-          TECH STACK // TODO
-        </p>
-      )}
+      ) : null}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <section>
-          <MDXRemote source={project.body} components={mdxComponents} />
-        </section>
-
-        <aside className="h-fit border border-rule border-t-2 border-t-pink bg-surface p-4">
-          <h2 className="font-mono text-[10px] tracking-[0.14em] text-pink">
-            OPEN TODOs FOR THIS PAGE
-          </h2>
-          <ul className="mt-3 space-y-2">
-            {frontmatter.gaps.map((gap) => (
-              <li
-                key={gap}
-                className="border-t border-rule pt-2 text-xs leading-relaxed text-muted"
-              >
-                {gap}
-              </li>
-            ))}
-          </ul>
-        </aside>
-      </div>
+      <section className="mt-8">
+        <MDXRemote source={project.body} components={mdxComponents} />
+      </section>
     </article>
   );
 }

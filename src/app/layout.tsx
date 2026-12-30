@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Roboto_Slab } from "next/font/google";
 import type { ReactNode } from "react";
 import { AmbientShards } from "@/components/AmbientShards";
+import { JsonLd } from "@/components/JsonLd";
 import { MotionProvider } from "@/components/MotionProvider";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -29,10 +30,41 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.siteUrl),
   title: {
-    default: `${SITE.displayName} — Code & Voice`,
-    template: `%s — ${SITE.displayName}`,
+    default: `${SITE.displayName} | Software Developer & Voice Actor`,
+    template: `%s | ${SITE.displayName}`,
   },
-  description: SITE.tagline,
+  description:
+    "Portfolio of Amartya Bhaskar, a software developer and voice actor building computer vision tools, AI agents, and web applications.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: `${SITE.displayName} Portfolio`,
+    title: `${SITE.displayName} | Software Developer & Voice Actor`,
+    description:
+      "Explore Amartya Bhaskar's software projects, computer vision tools, AI agents, and stage work.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.displayName} | Software Developer & Voice Actor`,
+    description:
+      "Software projects, computer vision tools, AI agents, and stage work by Amartya Bhaskar.",
+    images: ["/opengraph-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -42,6 +74,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${robotoSlab.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-svh antialiased">
+        <JsonLd />
         <AmbientShards />
         <a
           href="#main-content"
